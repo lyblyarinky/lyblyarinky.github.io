@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>С Новым годом!</title>
+<meta name="claude:search" content="Новогодняя открытка с анимацией: букет красных роз, летающие сердечки, снег и поздравление.">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+h1{position:relative;z-index:2;margin:0;padding:18px 14px 24px;background:linear-gradient(#000 55%,transparent);text-align:center;color:#ffd9e6;font:400 clamp(30px,8.5vw,52px)/1.15 'Marck Script',cursive;text-shadow:0 0 16px #ff4d88}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="fx"></canvas>
+<h1>С Новым годом,<br>любовь моя ❤️</h1>
+<script>
+const R=Math.random,TAU=6.2832,P=[];
+const add=(x,y,z,c)=>P.push({x,y,z,c,sx:(R()-.5)*7,sy:(R()-.5)*7,sz:(R()-.5)*7,d:R()});
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
+const norm=v=>{const l=Math.hypot(...v);return v.map(a=>a/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function flower(i,N){
+ const h=1-(i+.5)/N*.95,q=Math.sqrt(1-h*h),a=i*2.39996,n=[q*Math.cos(a),h,q*Math.sin(a)];
+ const u=norm(cross(n,[.3,.1,1])),v=cross(n,u),lily=i%2==0;
+ const O=[n[0]*1.02,.55+n[1]*.82,n[2]*1.02];
+ const put=(r,t,z,c)=>{const e=r*Math.cos(t),f=r*Math.sin(t);add(...[0,1,2].map(k=>O[k]+u[k]*e+v[k]*f+n[k]*z),c)};
+ if(lily){
+  for(let k=0;k<6;k++){const t=k*TAU/6+i,L=k%2?.46:.52;
+   for(let j=0;j<1300;j++){const s=R(),w=R()*2-1,wd=.15*Math.sin(Math.PI*Math.pow(s,.8))*w;
+    let c=mix([185,18,92],[255,150,195],Math.abs(w)*1.3-.35);
+    if(Math.abs(w)>.75||s>.93)c=[255,232,240];if(Math.abs(w)<.07)c=[245,190,200];
+    if(s<.6&&R()<.05)c=[105,0,45];if(Math.abs(Math.abs(w)-.38)<.03&&s<.8)c=mix(c,[120,10,65],.45);c=mix(c,[190,215,120],(.22-s)*5);c=mix(c,[55,0,30],(Math.abs(w)-.55)*(1-s)*.8);
+    put(Math.hypot(L*s,wd),t+Math.atan2(wd,L*s),.12+.3*s-.26*s*s*s+.05*w*w+(k%2)*.02,c)}}
+  for(let k=0;k<6;k++){const t=k*TAU/6+i+.5;
+   for(let j=0;j<50;j++)put(.11*j/50,t,.14+.17*j/50,[235,235,190]);
+   for(let j=0;j<50;j++)put(.11+R()*.03,t+R()*.2,.3+R()*.035,[215,95,25])}
+ }else{
+  const base=i%4==1?[214,110,128]:[222,190,150];
+  for(let k=0;k<6;k++)for(let j=0;j<1500;j++){const t=R()*TAU,s=R(),lobe=Math.abs(Math.sin((t*(3+k%2)+k*2)/2));
+   put(.01+k*.038+s*.07+lobe*.015,t,.17+k*.008+s*.1+lobe*.05,mix(mix(base,s>.88?[255,238,228]:[95,35,55],s>.88?.7:.8-s),[80,30,45],(.35-lobe)*1.6))}
+ }
+}
+for(let i=0;i<36;i++)flower(i,36);
+for(let i=0;i<8000;i++){const h=R(),q=Math.sqrt(1-h*h),a=R()*TAU;add(q*Math.cos(a)*.92,.52+h*.72,q*Math.sin(a)*.92,mix([20,55,30],[70,110,55],R()))}
+for(let i=0;i<75000;i++){const a=R()*TAU,s=R(),fold=Math.sin(a*9)+.35*Math.sin(a*31+s*5),r=.17+s*1.05+fold*.04*s,y=-1.25+s*1.8+Math.pow(s,6)*(.16*Math.sin(a*5));
+ add(r*Math.cos(a),y,r*Math.sin(a),s>.965?[250,200,215]:mix([130,62,90],[212,128,156],.45+.3*fold+s*.3))}
+for(let i=0;i<7000;i++){const a=R()*TAU,s=R(),r=.17+s*.27+Math.sin(a*10)*.035*s;add(r*Math.cos(a),-1.25-s*.45,r*Math.sin(a),mix([150,75,102],[230,150,175],.5+.5*Math.sin(a*10)))}
+for(let i=0;i<2200;i++){const t=R()*TAU,w=R()*.05,side=R()<.5?-1:1;
+ if(i<1400)add(side*(.22+.22*Math.cos(t)),-1.22+(.12+w)*Math.sin(t)*Math.cos(t/2),.34+w,[255,238,240]);
+ else{const s=R();add(side*(.05+s*.22)+w,-1.24-s*.42,.37+s*.08,[245,225,230])}}
+// бабочка: u от тела к краю крыла, s вперёд
+const BF=[];
+{const inside=(x,y,q)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[a,b]=q[i],[d,e]=q[j];if(b>y!=e>y&&x<(d-a)*(y-b)/(e-b)+a)r=!r}return r};
+const edge=(x,y,q)=>Math.min(...q.map(([a,b],i)=>{const[d,e]=q[(i+1)%q.length],k=Math.max(0,Math.min(1,((x-a)*(d-a)+(y-b)*(e-b))/((d-a)**2+(e-b)**2)));return Math.hypot(x-a-k*(d-a),y-b-k*(e-b))}));
+const fore=[[.03,.08],[.25,.4],[.55,.64],[.85,.72],[1,.66],[.96,.5],[.82,.3],[.74,.08],[.5,-.01],[.03,-.02]];
+const hind=[[.03,.02],[.42,.02],[.66,-.1],[.7,-.3],[.6,-.5],[.42,-.62],[.34,-.56],[.22,-.6],[.1,-.42],[.03,-.15]];
+for(const q of[fore,hind])for(let n=0;n<2600;){const u=R(),s=R()*1.4-.65;if(!inside(u,s,q))continue;n++;
+ const e=u<.12?1:edge(u,s,q),r=Math.hypot(u,s),a=Math.atan2(s,u);
+ let col=mix([10,50,170],[60,200,255],Math.sin(r*3.4));
+ if(Math.abs(Math.sin(a*9))<.12&&r>.25)col=mix(col,[5,10,50],.65);
+ col=mix(col,[30,20,35],(.25-r)*6);
+ if(e<.085)col=[8,8,18];if(e>.028&&e<.05&&Math.sin(a*38)>.75)col=[240,245,255];
+ BF.push({u,s,col})}
+for(let i=0;i<500;i++){const s=R()*.75-.45,w=(s>.12?.045:.035)*(R()*2-1);BF.push({u:w,s,col:[55,40,45],body:1})}
+for(let i=0;i<120;i++){const k=(i%60)/60,side=i<60?-1:1;BF.push({u:side*(.02+k*.25),s:.3+k*.45,col:k>.9?[210,190,170]:[110,95,100],body:1})}}
+const $=id=>document.getElementById(id),c=$('gl'),fx=$('fx'),g=fx.getContext('2d');
+const gl=c.getContext('webgl',{antialias:false,powerPreference:'high-performance'});
+const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p,f,col;attribute float d;uniform float t,ang,S,ps;uniform vec2 C,res;varying vec3 v;
+void main(){float e=clamp((t-d*2.5)/2.,0.,1.);e=1.-pow(1.-e,3.);vec3 q=mix(f,p,e);
+float X=q.x*cos(ang)+q.z*sin(ang),Z=q.z*cos(ang)-q.x*sin(ang),Y=q.y*.97-Z*.24,Zt=Z*.97+q.y*.24,k=5./max(5.-Zt,.5);
+vec2 px=C+vec2(X,-Y)*S*k;gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,-(k+Zt)/12.,1.);gl_PointSize=ps;
+v=col*(.72+.28*clamp((Zt+1.)/2.,0.,1.));}`));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'));
+gl.linkProgram(pr);gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);
+const U=n=>gl.getUniformLocation(pr,n),ut=U('t'),ua=U('ang'),uS=U('S'),up=U('ps'),uC=U('C'),ur=U('res');
+const pack=(a,arr)=>{let i=0;for(const q of a){arr.set([q.x,q.y,q.z,q.sx,q.sy,q.sz,q.c[0]/255,q.c[1]/255,q.c[2]/255,q.d],i);i+=10}return arr};
+const buf=(data,use)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,use);return b};
+const main=buf(pack(P,new Float32Array(P.length*10)),gl.STATIC_DRAW),N=BF.length*2,fly=new Float32Array(N*10),fb=buf(fly,gl.DYNAMIC_DRAW);
+const at=['p','f','col','d'].map(n=>gl.getAttribLocation(pr,n));
+const bind=b=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);at.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,i<3?3:1,gl.FLOAT,false,40,i*12)})};
+let W,H,D;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const e of[c,fx]){e.width=W*D;e.height=H*D}g.setTransform(D,0,0,D,0,0);gl.viewport(0,0,c.width,c.height)}
+size();onresize=size;
+const heart=document.createElement('canvas');heart.width=heart.height=64;
+{const h=heart.getContext('2d');h.fillStyle=h.shadowColor='#ff5c8f';h.shadowBlur=10;h.beginPath();h.moveTo(32,48);h.bezierCurveTo(2,28,20,8,32,24);h.bezierCurveTo(44,8,62,28,32,48);h.fill()}
+const hearts=Array.from({length:40},()=>({a:R()*TAU,r:.5+R()*.55,y:R()*2-1,z:4+R()*7,v:.1+R()*.2}));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0;
+function draw(ms){t0??=ms;const t=still?8:(ms-t0)/1000;
+ const cyc=t%16,m=Math.max(0,Math.min(1,(cyc-8)/2,(13-cyc)/2)),zoom=1+m*m*(3-2*m)*1.1;
+ const B=Math.min(W*.36,H*.21),S=B*zoom,cx=W/2,cy=H*.56+m*S*.45,ang=t*.35,ca=Math.cos(ang),sa=Math.sin(ang);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform1f(ut,t);gl.uniform1f(ua,ang);gl.uniform1f(uS,S*D);gl.uniform1f(up,Math.max(2,S*D/80));gl.uniform2f(uC,cx*D,cy*D);gl.uniform2f(ur,c.width,c.height);
+ bind(main);gl.drawArrays(gl.POINTS,0,P.length);
+ const b=t*.8,bx=Math.cos(b)*.85,by=1.6+Math.sin(b*1.7)*.2,bz=Math.sin(b)*.85,flap=.35+Math.sin(t*11)*.75,cf=Math.cos(flap),sf=Math.sin(flap),lx=Math.cos(b),lz=Math.sin(b);
+ let n=0;for(const side of[-1,1])for(const q of BF){const u=(q.body?q.u:q.u*cf*side)*.36,s=q.s*.36,h=q.body?0:q.u*sf*.36;
+  const x=bx+lx*u-lz*s*.65,y=by+h+s*.76+Math.sin(t*11+1.6)*.03,z=bz+lz*u+lx*s*.65,l=q.body?1:.85+.3*Math.max(0,sf);
+  fly.set([x,y,z,x,y,z,q.col[0]/255*l,q.col[1]/255*l,q.col[2]/255*l,0],n++*10)}
+ bind(fb);gl.bufferSubData(gl.ARRAY_BUFFER,0,fly);gl.drawArrays(gl.POINTS,0,N);
+ g.clearRect(0,0,W,H);
+ for(const p of hearts){const a=p.a+t*p.v,x=cx+Math.cos(a)*B*1.55*p.r,y=H*.54+p.y*B*1.7+Math.sin(t+p.a*3)*8,z=p.z*4;
+  g.globalAlpha=Math.min(1,t/3)*(.6+.4*Math.sin(t*2+p.a*5));g.drawImage(heart,x-z/2,y-z/2,z,z)}
+ if(!still)requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script></body></html>
